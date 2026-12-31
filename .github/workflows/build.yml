@@ -1,18 +1,16 @@
 name: Build YouMod IPAs
 
 on:
-  workflow_call:
-    inputs:
-      channels:
-        type: string
-        required: true
+  schedule:
+    - cron: "0 6 * * *" # daily at 06:00 UTC
   workflow_dispatch:
     inputs:
       channel:
-        description: "Channel(s) to build"
+        description: "Channel(s) to build (or 'check' to only build if outdated)"
         type: choice
-        default: both
+        default: check
         options:
+          - check
           - both
           - release
           - nightly
@@ -29,57 +27,60 @@ concurrency:
   cancel-in-progress: false
 
 jobs:
-  build:
-    name: Build IPAs & Update Repo
+  plan:
+    name: Determine channels to build
     runs-on: ubuntu-latest
     env:
       GH_TOKEN: ${{ github.token }}
-
+    outputs:
+      channels: ${{ steps.plan.outputs.channels }}
     steps:
-      - name: Checkout repo
-        uses: actions/checkout@v4
-
-      - name: Resolve channels
-        id: channels
+      - uses: actions/checkout@v7
+      - id: plan
         run: |
-          if [ -n "${{ inputs.channels }}" ]; then
-            CHANNELS="${{ inputs.channels }}"
-          elif [ "${{ inputs.channel }}" = "both" ]; then
-            CHANNELS="release nightly"
-          elif [ -n "${{ inputs.channel }}" ]; then
-            CHANNELS="${{ inputs.channel }}"
-          else
-            CHANNELS="release"
-          fi
-          echo "list=$CHANNELS" >> "$GITHUB_OUTPUT"
-          echo "Channels to build: $CHANNELS"
+          case "${{ github.event_name }}:${{ inputs.channel }}" in
+            push:*)                   CHANNELS="release" ;;
+            workflow_dispatch:both)   CHANNELS="release nightly" ;;
+            workflow_dispatch:release|workflow_dispatch:nightly) CHANNELS="${{ inputs.channel }}" ;;
+            *)                        CHANNELS="$(python3 scripts/build.py check)" ;;
+          esac
+          echo "channels=$CHANNELS" >> "$GITHUB_OUTPUT"
+          echo "Planned channels: ${CHANNELS:-none}"
+
+  build:
+    name: Build IPAs & Update Repo
+    needs: plan
+    if: needs.plan.outputs.channels != ''
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      THEOS: ${{ github.workspace }}/theos
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/checkout@v7
+        with:
+          repository: Tonwalter888/YouMod
+          sparse-checkout: tools
+          path: YouMod
 
       - name: Install Celadon
         run: |
           pipx install https://github.com/ZomkaDEV/celadon/archive/refs/heads/main.zip
           pipx inject celadon Pillow
 
-      - name: Checkout YouMod tools (machohdr.py)
-        uses: actions/checkout@v4
-        with:
-          repository: Tonwalter888/YouMod
-          sparse-checkout: tools
-          path: YouMod
-
-      - name: Get Theos commit
-        run: |
-          echo "THEOS=${{ github.workspace }}/theos" >> "$GITHUB_ENV"
-          THEOS_COMMIT=$(git ls-remote https://github.com/roothide/theos HEAD | awk '{print substr($1,1,7)}')
-          echo "THEOS_COMMIT=$THEOS_COMMIT" >> "$GITHUB_ENV"
+      - name: Resolve Theos commit
+        id: theos
+        run: echo "commit=$(git ls-remote https://github.com/roothide/theos HEAD | awk '{print substr($1,1,7)}')" >> "$GITHUB_OUTPUT"
 
       - name: Cache Theos
         id: cache-theos
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: theos
-          key: youmod-theos-16.5-${{ env.THEOS_COMMIT }}
+          key: youmod-theos-16.5-${{ steps.theos.outputs.commit }}
 
-      - name: Setup Theos (for Mach-O header compaction)
+      - name: Setup Theos
         if: steps.cache-theos.outputs.cache-hit != 'true'
         uses: Randomblock1/theos-action@v1
         with:
@@ -87,200 +88,15 @@ jobs:
           theos-sdks: "https://github.com/Tonwalter888/iOS-16.5-SDK"
           theos-sdks-branch: "main"
 
-      - name: Download prebuilt tweaks
+      - name: Build & publish
+        run: python3 scripts/build.py build ${{ needs.plan.outputs.channels }}
+
+      - name: Commit updated apps.json
         run: |
-          mkdir -p debs/standard debs/extra
-
-          rel() {
-            gh release download --repo "$1" --pattern "$2" --output "$3"
-          }
-          apt() {
-            curl -fsSL "$1/Packages" | awk -v p="$2" '
-              /^Package:/ {pk=$2} /^Version:/ {v=$2} /^Architecture:/ {ar=$2}
-              /^Filename:/ && pk==p && ar=="iphoneos-arm64" {print v, $2}' \
-              | sort -V | tail -1 | cut -d' ' -f2 \
-              | xargs -I{} curl -fsSL "$1/{}" -o "$3"
-          }
-          ps() { apt https://poomsmart.github.io/repo "$@"; }
-          chariz() { apt https://repo.chariz.com "$@"; }
-
-          # Standard preset (YouMod's ipa.yml defaults)
-          gh release download --repo Tonwalter888/YouMod --pattern '*_iphoneos-arm64.deb' --output debs/standard/youmod.deb
-          chariz com.ps.yougroupsettings debs/standard/ygs.deb
-          chariz weeb.lillie.youtubedislikesreturn debs/standard/ryd.deb
-          ps com.ps.uncappedavplayer debs/standard/uncapavplayer.deb
-          gh release download nightly --repo ZomkaDEV/YTUHD-builder --pattern '*_sideload.deb' --output debs/standard/ytuhd.deb
-          ps com.ps.youslider debs/standard/youslider.deb
-          curl -fsSL https://github.com/Tonwalter888/Tonwalter888.github.io/raw/refs/heads/main/debs/alderis.deb -o debs/standard/alderis.deb
-          rel therealFoxster/DontEatMyContent '*_iphoneos-arm64.deb' debs/standard/demc.deb
-          rel fosterbarnes/YTweaks YTweaks-Rootless.deb debs/standard/ytweaks.deb
-          rel castdrian/Gonerino '*_iphoneos-arm64.deb' debs/standard/gonerino.deb
-          rel jkhsjdhjs/youtube-native-share '*_iphoneos-arm64.deb' debs/standard/ytnativeshare.deb
-          rel irum0320/VolumeBoostYT '*_iphoneos-arm64.deb' debs/standard/volboostyt.deb
-
-          # Extra tweaks for the All Tweaks preset
-          rel TributeOne/MinimalNav '*-rootless.deb' debs/extra/minimalnav.deb
-          rel TributeOne/IOSGridView '*-rootless.deb' debs/extra/iosgridview.deb
-
-          RELEASE_JSON=$(gh api repos/Tonwalter888/YouMod/releases/latest)
-          eval "$(echo "$RELEASE_JSON" | python3 -c '
-          import json, re, shlex, sys
-          data = json.load(sys.stdin)
-          tag = data["tag_name"]
-          ver = tag.lstrip("v")
-          name = data.get("name") or ""
-          m = re.search(r"v?(\d+\.\d+(?:\.\d+)?)", name)
-          prod = m.group(1) if m else ver
-          print(f"YOUMOD_TAG={shlex.quote(tag)}")
-          print(f"YOUMOD_VERSION={shlex.quote(ver)}")
-          print(f"YOUMOD_PRODUCT_VERSION={shlex.quote(prod)}")
-          ')"
-          {
-            echo "YOUMOD_TAG=$YOUMOD_TAG"
-            echo "YOUMOD_VERSION=$YOUMOD_VERSION"
-            echo "YOUMOD_PRODUCT_VERSION=$YOUMOD_PRODUCT_VERSION"
-          } >> "$GITHUB_ENV"
-          CHANGELOG=$(echo "$RELEASE_JSON" | python3 -c '
-          import json, re, sys
-          body = json.load(sys.stdin).get("body") or ""
-          body = re.sub(r"__\[([^\]]+)\]\([^)]+\)__", r"\1", body)
-          body = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", body)
-          body = re.sub(r"[_*]{1,2}([^_*]+)[_*]{1,2}", r"\1", body)
-          print(body.strip())
-          ')
-          {
-            echo "YOUMOD_CHANGELOG<<EOF"
-            echo "$CHANGELOG"
-            echo "EOF"
-          } >> "$GITHUB_ENV"
-
-          ls -lh debs/standard/ debs/extra/
-
-      - name: Build IPAs & publish releases
-        env:
-          CHANNELS: ${{ steps.channels.outputs.list }}
-        run: |
-          mkdir -p out
-          LAST_URL=""
-
-          build_variant() {
-            local bundle_id="$1"
-            local out_ipa="$2"
-            shift 2
-
-            rm -f stage.ipa "$out_ipa"
-            celadon -i youtube.ipa -o stage.ipa -uwef "$@" -n "YouTube" -b "$bundle_id"
-            python3 YouMod/tools/machohdr.py check \
-              ytextracted/Payload/YouTube.app/YouTube \
-              stage.ipa \
-              "$out_ipa"
-            zip -d "$out_ipa" 'Payload/*.app/SC_Info/*' || [ $? -eq 12 ]
-            if unzip -Z1 "$out_ipa" | grep -qE '^Payload/[^/]+\.app/SC_Info/'; then
-              echo "::error::SC_Info is still in $out_ipa"
-              exit 1
-            fi
-            rm -f stage.ipa
-          }
-
-          for ch in $CHANNELS; do
-            echo "=== Building channel: $ch ==="
-            if [ "$ch" = "release" ]; then
-              IPA_URL=$(python3 -c '
-          import re
-          m = re.search(r"^release_youtube_ipa_url:\s*[\"\x27](.*?)[\"\x27]", open("config.yml").read(), re.M)
-          print(m.group(1))
-          ')
-              STD_BUNDLE="com.google.ios.youtube"
-              ALL_BUNDLE="com.google.ios.youtube.all"
-            else
-              IPA_URL="https://decrypt.stream/api/v1/download/com.google.ios.youtube"
-              STD_BUNDLE="com.google.ios.youtube.nightly"
-              ALL_BUNDLE="com.google.ios.youtube.nightly.all"
-            fi
-
-            if [ "$IPA_URL" != "$LAST_URL" ]; then
-              echo "Downloading IPA from $IPA_URL"
-              curl -fsSL --retry 3 --retry-all-errors \
-                -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
-                "$IPA_URL" -o youtube.ipa
-              MIME=$(file --mime-type -b youtube.ipa)
-              if [[ "$MIME" != "application/x-ios-app" && "$MIME" != "application/zip" ]]; then
-                echo "::error::Downloaded file is not a valid IPA (got $MIME)"
-                exit 1
-              fi
-              rm -rf ytextracted
-              unzip -q youtube.ipa 'Payload/YouTube.app/Info.plist' 'Payload/YouTube.app/YouTube' -d ytextracted
-              read -r YT_VER MIN_OS < <(python3 -c '
-          import plistlib
-          with open("ytextracted/Payload/YouTube.app/Info.plist", "rb") as f:
-              info = plistlib.load(f)
-          ver = info.get("CFBundleShortVersionString") or info.get("CFBundleVersion")
-          min_os = info.get("MinimumOSVersion") or "15.0"
-          print(ver, min_os)
-          ')
-              LAST_URL="$IPA_URL"
-              echo "Detected YouTube $YT_VER (min iOS $MIN_OS)"
-            fi
-
-            STD_NAME="YouTubeTweaked_${YT_VER}_${YOUMOD_VERSION}_${ch}.ipa"
-            ALL_NAME="YouTubeTweakedAll_${YT_VER}_${YOUMOD_VERSION}_${ch}.ipa"
-            STD_IPA="out/${STD_NAME}"
-            ALL_IPA="out/${ALL_NAME}"
-
-            build_variant "$STD_BUNDLE" "$STD_IPA" debs/standard/*.deb
-            build_variant "$ALL_BUNDLE" "$ALL_IPA" debs/standard/*.deb debs/extra/*.deb
-
-            TAG="${ch}-${YOUMOD_TAG}-yt${YT_VER}"
-            TITLE="YouTube Tweaked (${ch}) — YT ${YT_VER} / YouMod ${YOUMOD_PRODUCT_VERSION:-$YOUMOD_VERSION}"
-            NOTES="Auto-built YouMod ${YOUMOD_VERSION} (${YOUMOD_TAG}) for YouTube ${YT_VER} (min iOS ${MIN_OS}).
-
-          - **${STD_NAME}** — Standard preset (YouMod defaults)
-          - **${ALL_NAME}** — All Tweaks preset (+ MinimalNav & IOSGridView)"
-
-            if gh release view "$TAG" >/dev/null 2>&1; then
-              gh release upload "$TAG" "$STD_IPA" "$ALL_IPA" --clobber
-              gh release edit "$TAG" --title "$TITLE" --notes "$NOTES"
-            else
-              EXTRA_FLAGS=()
-              if [ "$ch" = "nightly" ]; then
-                EXTRA_FLAGS+=(--prerelease)
-              else
-                EXTRA_FLAGS+=(--latest)
-              fi
-              gh release create "$TAG" "$STD_IPA" "$ALL_IPA" \
-                --title "$TITLE" \
-                --notes "$NOTES" \
-                "${EXTRA_FLAGS[@]}"
-            fi
-
-            STD_SIZE=$(stat -c%s "$STD_IPA")
-            ALL_SIZE=$(stat -c%s "$ALL_IPA")
-            BASE_URL="https://github.com/${{ github.repository }}/releases/download/${TAG}"
-
-            python3 scripts/update_repo.py \
-              --channel "$ch" \
-              --yt-ver "$YT_VER" \
-              --min-os "$MIN_OS" \
-              --youmod-tag "$YOUMOD_TAG" \
-              --youmod-version "$YOUMOD_VERSION" \
-              --youmod-product-version "${YOUMOD_PRODUCT_VERSION:-$YOUMOD_VERSION}" \
-              --standard-url "${BASE_URL}/${STD_NAME}" \
-              --standard-size "$STD_SIZE" \
-              --all-url "${BASE_URL}/${ALL_NAME}" \
-              --all-size "$ALL_SIZE" \
-              --changelog "$YOUMOD_CHANGELOG"
-          done
-
-      - name: Commit updated repo metadata
-        env:
-          CHANNELS: ${{ steps.channels.outputs.list }}
-        run: |
-          if [ -n "$(git status --porcelain apps.json config.yml)" ]; then
+          if [ -n "$(git status --porcelain apps.json)" ]; then
             git config user.name "github-actions[bot]"
             git config user.email "github-actions[bot]@users.noreply.github.com"
-            git add apps.json config.yml
-            git commit -m "Auto-update: ${CHANNELS} (YouMod ${YOUMOD_TAG})"
+            git add apps.json
+            git commit -m "Auto-update: ${{ needs.plan.outputs.channels }}"
             git push
-          else
-            echo "No metadata changes to commit."
           fi
