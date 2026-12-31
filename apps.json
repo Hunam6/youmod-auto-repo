@@ -13,7 +13,7 @@
       "developerName": "Tonwalter888",
       "subtitle": "Recommended \u2014 YouMod with standard tweaks",
       "localizedDescription": "The recommended build for most users. Enhances YouTube with YouMod (ad removal, SponsorBlock, DeArrow, background playback, PiP captions, video downloads, OLED theme & UI customization) plus YouMod's standard tweak bundle: YTUHD, Return YouTube Dislikes, DontEatMyContent, YTweaks, YouSlider, Gonerino, youtube-native-share, VolumeBoostYT, YouGroupSettings, and UncappedAVPlayer.\n\nInstalls as \"YouTube\" on your home screen.",
-      "iconURL": "https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/assets/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/assets/youtube-icon.png",
       "tintColor": "FF0000",
       "screenshots": [],
       "appPermissions": {
@@ -38,7 +38,7 @@
       "developerName": "Tonwalter888",
       "subtitle": "Advanced \u2014 adds MinimalNav & IOSGridView",
       "localizedDescription": "Power-user build that includes everything in YouTube Tweaked plus all optional UI & layout tweaks:\n\n\u2022 MinimalNav \u2014 removes the bottom tab bar and adds a compact profile button next to search.\n\u2022 IOSGridView \u2014 brings a 2-column iPad-style video grid to the iPhone home feed.\n\nPick the regular \"YouTube Tweaked\" app if you prefer YouTube's standard navigation and feed layout. Installs as \"YouTube\" on your home screen.",
-      "iconURL": "https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/assets/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/assets/youtube-icon.png",
       "tintColor": "FF0000",
       "screenshots": [],
       "appPermissions": {
@@ -63,7 +63,7 @@
       "developerName": "Tonwalter888",
       "subtitle": "Latest YouTube IPA + YouMod standard tweaks",
       "localizedDescription": "Nightly channel of the recommended YouTube Tweaked build. Automatically tracks both the latest YouMod release and the newest decrypted YouTube IPA.\n\nIncludes YouMod's standard tweak bundle (YTUHD, Return YouTube Dislikes, DontEatMyContent, YTweaks, YouSlider, Gonerino, youtube-native-share, VolumeBoostYT, YouGroupSettings, UncappedAVPlayer). Installs as \"YouTube\" on your home screen.",
-      "iconURL": "https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/assets/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/assets/youtube-icon.png",
       "tintColor": "FF0000",
       "screenshots": [],
       "appPermissions": {
@@ -88,7 +88,7 @@
       "developerName": "Tonwalter888",
       "subtitle": "Advanced nightly \u2014 latest YouTube + every tweak",
       "localizedDescription": "Nightly power-user build with every available tweak enabled. Automatically tracks the latest YouMod release and the newest decrypted YouTube IPA, adding MinimalNav (no bottom tab bar) and IOSGridView (2-column home feed grid on iPhone) on top of the standard tweak bundle.\n\nInstalls as \"YouTube\" on your home screen.",
-      "iconURL": "https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/assets/icon.png",
+      "iconURL": "https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/assets/youtube-icon.png",
       "tintColor": "FF0000",
       "screenshots": [],
       "appPermissions": {
