@@ -25,7 +25,9 @@ jobs:
         id: diff
         run: |
           LATEST_YOUMOD=$(gh api repos/Tonwalter888/YouMod/releases/latest --jq .tag_name)
-          LATEST_YT=$(curl -fsSI "https://decrypt.stream/api/v1/download/com.google.ios.youtube" \
+          LATEST_YT=$(curl -fsSI \
+            -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" \
+            "https://decrypt.stream/api/v1/download/com.google.ios.youtube" \
             | grep -i '^content-disposition:' \
             | sed -nE 's/.*YouTube_([0-9.]+)_.*/\1/p' | tr -d '\r')
 
