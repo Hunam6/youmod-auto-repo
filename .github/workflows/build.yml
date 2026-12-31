@@ -42,14 +42,12 @@ jobs:
       - name: Resolve channels
         id: channels
         run: |
-          if [ "${{ github.event_name }}" = "workflow_call" ]; then
+          if [ -n "${{ inputs.channels }}" ]; then
             CHANNELS="${{ inputs.channels }}"
-          elif [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
-            if [ "${{ inputs.channel }}" = "both" ]; then
-              CHANNELS="release nightly"
-            else
-              CHANNELS="${{ inputs.channel }}"
-            fi
+          elif [ "${{ inputs.channel }}" = "both" ]; then
+            CHANNELS="release nightly"
+          elif [ -n "${{ inputs.channel }}" ]; then
+            CHANNELS="${{ inputs.channel }}"
           else
             CHANNELS="release"
           fi
