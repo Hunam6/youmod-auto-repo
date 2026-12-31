@@ -124,11 +124,24 @@ jobs:
           rel TributeOne/MinimalNav '*-rootless.deb' debs/extra/minimalnav.deb
           rel TributeOne/IOSGridView '*-rootless.deb' debs/extra/iosgridview.deb
 
-          echo "YOUMOD_VERSION=$(dpkg-deb -f debs/standard/youmod.deb Version)" >> "$GITHUB_ENV"
-          echo "YOUMOD_PRODUCT_VERSION=$(dpkg-deb -f debs/standard/youmod.deb X-YouMod-Product-Version 2>/dev/null || echo '')" >> "$GITHUB_ENV"
-
           RELEASE_JSON=$(gh api repos/Tonwalter888/YouMod/releases/latest)
-          echo "YOUMOD_TAG=$(echo "$RELEASE_JSON" | jq -r .tag_name)" >> "$GITHUB_ENV"
+          eval "$(echo "$RELEASE_JSON" | python3 -c '
+          import json, re, shlex, sys
+          data = json.load(sys.stdin)
+          tag = data["tag_name"]
+          ver = tag.lstrip("v")
+          name = data.get("name") or ""
+          m = re.search(r"v?(\d+\.\d+(?:\.\d+)?)", name)
+          prod = m.group(1) if m else ver
+          print(f"YOUMOD_TAG={shlex.quote(tag)}")
+          print(f"YOUMOD_VERSION={shlex.quote(ver)}")
+          print(f"YOUMOD_PRODUCT_VERSION={shlex.quote(prod)}")
+          ')"
+          {
+            echo "YOUMOD_TAG=$YOUMOD_TAG"
+            echo "YOUMOD_VERSION=$YOUMOD_VERSION"
+            echo "YOUMOD_PRODUCT_VERSION=$YOUMOD_PRODUCT_VERSION"
+          } >> "$GITHUB_ENV"
           CHANGELOG=$(echo "$RELEASE_JSON" | python3 -c '
           import json, re, sys
           body = json.load(sys.stdin).get("body") or ""
@@ -189,7 +202,22 @@ jobs:
 
             if [ "$IPA_URL" != "$LAST_URL" ]; then
               echo "Downloading IPA from $IPA_URL"
-              curl -fsSL --retry 3 --retry-all-errors "$IPA_URL" -o youtube.ipa
+              if ! curl -fsSL --retry 2 -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" "$IPA_URL" -o youtube.ipa; then
+                echo "Direct curl failed; diagnosing headers and retrying with curl_cffi..."
+                curl -sSI -A "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36" "$IPA_URL" | head -n 20 || true
+                python3 -m pip install -q curl_cffi
+                python3 -c '
+          import sys
+          from curl_cffi import requests
+          r = requests.get(sys.argv[1], impersonate="chrome", stream=True, timeout=300)
+          print("curl_cffi status:", r.status_code, r.headers.get("cf-mitigated"), r.headers.get("content-disposition"))
+          r.raise_for_status()
+          with open("youtube.ipa", "wb") as f:
+              for chunk in r.iter_content(chunk_size=1024 * 1024):
+                  if chunk:
+                      f.write(chunk)
+          ' "$IPA_URL"
+              fi
               MIME=$(file --mime-type -b youtube.ipa)
               if [[ "$MIME" != "application/x-ios-app" && "$MIME" != "application/zip" ]]; then
                 echo "::error::Downloaded file is not a valid IPA (got $MIME)"
