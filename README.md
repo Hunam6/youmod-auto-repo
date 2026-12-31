@@ -25,7 +25,7 @@ All four apps install as **YouTube** on your home screen and use separate bundle
 | Channel | YouTube | YouMod | Min iOS | Updated |
 | --- | --- | --- | --- | --- |
 | Release | 21.51.1 | 2026.12.31-1 | 17.0 | 2026-12-31 |
-| Nightly | — | — | — | — |
+| Nightly | 21.51.1 | 2026.12.31-1 | 17.0 | 2026-12-31 |
 <!-- BUILDS_END -->
 
 ## Included Tweaks

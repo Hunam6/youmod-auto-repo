@@ -5,5 +5,5 @@ release_youtube_ipa_url: "https://decrypt.stream/api/v1/download/com.google.ios.
 # Auto-updated by GitHub Actions after each successful build.
 release_youmod_tag: "v2026.12.31-1"
 release_youtube_version: "21.51.1"
-nightly_youmod_tag: ""
-nightly_youtube_version: ""
+nightly_youmod_tag: "v2026.12.31-1"
+nightly_youtube_version: "21.51.1"
