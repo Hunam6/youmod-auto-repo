@@ -1,4 +1,4 @@
-# YouTube Tweaked Repo
+# YouMod
 
 Automated [YouMod](https://github.com/Tonwalter888/YouMod) IPA builds for AltStore, SideStore, and Feather.
 

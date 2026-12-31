@@ -1,5 +1,5 @@
 {
-  "name": "YouTube Tweaked Repo",
+  "name": "YouMod",
   "subtitle": "Automated YouMod builds for AltStore, SideStore & Feather",
   "description": "Auto-built YouTube IPAs powered by YouMod. Pick YouTube Tweaked for the recommended setup, or All Tweaks for extra UI & layout tweaks.",
   "identifier": "com.hunam6.youmod-auto-repo",
