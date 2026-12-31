@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Update apps.json, config.yml, and README.md after building a channel."""
+"""Update apps.json and config.yml after building a channel."""
 
 import argparse
 import datetime
@@ -74,33 +74,6 @@ def update_config_yml(args) -> None:
     path.write_text(text)
 
 
-def update_readme(args, today: str) -> None:
-    path = ROOT / "README.md"
-    apps = json.loads((ROOT / "apps.json").read_text())["apps"]
-
-    def row(label: str, bundle_id: str) -> str:
-        app = next(a for a in apps if a["bundleIdentifier"] == bundle_id)
-        if not app["versions"]:
-            return f"| {label} | — | — | — | — |"
-        v = app["versions"][0]
-        return (
-            f"| {label} | {v['version']} | {v.get('buildVersion', '—')} "
-            f"| {v.get('minOSVersion', '—')} | {v['date']} |"
-        )
-
-    table = "\n".join([
-        "<!-- BUILDS_START -->",
-        "| Channel | YouTube | YouMod | Min iOS | Updated |",
-        "| --- | --- | --- | --- | --- |",
-        row("Release", BUNDLE_IDS["release"]["standard"]),
-        row("Nightly", BUNDLE_IDS["nightly"]["standard"]),
-        "<!-- BUILDS_END -->",
-    ])
-    text = path.read_text()
-    text = re.sub(r"<!-- BUILDS_START -->.*?<!-- BUILDS_END -->", table, text, flags=re.DOTALL)
-    path.write_text(text)
-
-
 def main() -> None:
     p = argparse.ArgumentParser()
     p.add_argument("--channel", required=True, choices=["release", "nightly"])
@@ -119,7 +92,6 @@ def main() -> None:
     today = datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     update_apps_json(args, today)
     update_config_yml(args)
-    update_readme(args, today)
 
 
 if __name__ == "__main__":
