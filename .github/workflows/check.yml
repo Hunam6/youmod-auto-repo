@@ -1,0 +1,76 @@
+name: Check for Updates
+
+on:
+  schedule:
+    - cron: "0 6 * * *" # daily at 06:00 UTC
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  check:
+    name: Check upstream versions
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    outputs:
+      channels: ${{ steps.diff.outputs.channels }}
+
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Compare versions
+        id: diff
+        run: |
+          LATEST_YOUMOD=$(gh api repos/Tonwalter888/YouMod/releases/latest --jq .tag_name)
+          LATEST_YT=$(curl -fsSI "https://decrypt.stream/api/v1/download/com.google.ios.youtube" \
+            | grep -i '^content-disposition:' \
+            | sed -nE 's/.*YouTube_([0-9.]+)_.*/\1/p' | tr -d '\r')
+
+          echo "Upstream YouMod: $LATEST_YOUMOD"
+          echo "Upstream YouTube (decrypt.stream): ${LATEST_YT:-unknown}"
+
+          cfg() {
+            sed -nE "s/^$1:[[:space:]]*['\"]([^'\"]*)['\"].*/\1/p" config.yml
+          }
+
+          REL_YM=$(cfg release_youmod_tag)
+          REL_YT=$(cfg release_youtube_version)
+          NIG_YM=$(cfg nightly_youmod_tag)
+          NIG_YT=$(cfg nightly_youtube_version)
+
+          CHANNELS=()
+
+          if [ "$REL_YM" != "$LATEST_YOUMOD" ] || [ -z "$REL_YT" ] \
+            || ! gh release view "release-${LATEST_YOUMOD}-yt${REL_YT}" >/dev/null 2>&1; then
+            echo "Release needs build (tracked: $REL_YM / $REL_YT)"
+            CHANNELS+=(release)
+          else
+            echo "Release is up to date ($REL_YM / $REL_YT)"
+          fi
+
+          if [ -z "$LATEST_YT" ]; then
+            echo "::warning::Could not parse YouTube version from decrypt.stream; checking nightly by YouMod tag only."
+            if [ "$NIG_YM" != "$LATEST_YOUMOD" ] || [ -z "$NIG_YT" ]; then
+              CHANNELS+=(nightly)
+            fi
+          elif [ "$NIG_YM" != "$LATEST_YOUMOD" ] || [ "$NIG_YT" != "$LATEST_YT" ] \
+            || ! gh release view "nightly-${LATEST_YOUMOD}-yt${LATEST_YT}" >/dev/null 2>&1; then
+            echo "Nightly needs build (tracked: $NIG_YM / $NIG_YT -> $LATEST_YOUMOD / $LATEST_YT)"
+            CHANNELS+=(nightly)
+          else
+            echo "Nightly is up to date ($NIG_YM / $NIG_YT)"
+          fi
+
+          echo "channels=${CHANNELS[*]}" >> "$GITHUB_OUTPUT"
+
+  build:
+    needs: check
+    if: needs.check.outputs.channels != ''
+    uses: ./.github/workflows/build.yml
+    with:
+      channels: ${{ needs.check.outputs.channels }}
+    permissions:
+      contents: write

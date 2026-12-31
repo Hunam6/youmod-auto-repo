@@ -1,0 +1,72 @@
+{
+  "name": "YouTube Tweaked Repo",
+  "subtitle": "Automated YouMod builds for AltStore, SideStore & Feather",
+  "description": "Auto-built YouTube IPAs powered by YouMod. Pick YouTube Tweaked for the recommended setup, or All Tweaks for extra UI & layout tweaks.",
+  "identifier": "com.hunam6.youmod-auto-repo",
+  "website": "https://github.com/Hunam6/youmod-auto-repo",
+  "iconURL": "https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/assets/icon.png",
+  "apiVersion": "v2",
+  "apps": [
+    {
+      "name": "YouTube Tweaked",
+      "bundleIdentifier": "com.google.ios.youtube",
+      "developerName": "Tonwalter888",
+      "subtitle": "Recommended — YouMod with standard tweaks",
+      "localizedDescription": "The recommended build for most users. Enhances YouTube with YouMod (ad removal, SponsorBlock, DeArrow, background playback, PiP captions, video downloads, OLED theme & UI customization) plus YouMod's standard tweak bundle: YTUHD, Return YouTube Dislikes, DontEatMyContent, YTweaks, YouSlider, Gonerino, youtube-native-share, VolumeBoostYT, YouGroupSettings, and UncappedAVPlayer.\n\nInstalls as \"YouTube\" on your home screen.",
+      "iconURL": "https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/assets/icon.png",
+      "tintColor": "FF0000",
+      "screenshots": [],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      },
+      "versions": []
+    },
+    {
+      "name": "YouTube Tweaked — All Tweaks",
+      "bundleIdentifier": "com.google.ios.youtube.all",
+      "developerName": "Tonwalter888",
+      "subtitle": "Advanced — adds MinimalNav & IOSGridView",
+      "localizedDescription": "Power-user build that includes everything in YouTube Tweaked plus all optional UI & layout tweaks:\n\n• MinimalNav — removes the bottom tab bar and adds a compact profile button next to search.\n• IOSGridView — brings a 2-column iPad-style video grid to the iPhone home feed.\n\nPick the regular \"YouTube Tweaked\" app if you prefer YouTube's standard navigation and feed layout. Installs as \"YouTube\" on your home screen.",
+      "iconURL": "https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/assets/icon.png",
+      "tintColor": "FF0000",
+      "screenshots": [],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      },
+      "versions": []
+    },
+    {
+      "name": "YouTube Tweaked (Nightly)",
+      "bundleIdentifier": "com.google.ios.youtube.nightly",
+      "developerName": "Tonwalter888",
+      "subtitle": "Latest YouTube IPA + YouMod standard tweaks",
+      "localizedDescription": "Nightly channel of the recommended YouTube Tweaked build. Automatically tracks both the latest YouMod release and the newest decrypted YouTube IPA.\n\nIncludes YouMod's standard tweak bundle (YTUHD, Return YouTube Dislikes, DontEatMyContent, YTweaks, YouSlider, Gonerino, youtube-native-share, VolumeBoostYT, YouGroupSettings, UncappedAVPlayer). Installs as \"YouTube\" on your home screen.",
+      "iconURL": "https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/assets/icon.png",
+      "tintColor": "FF0000",
+      "screenshots": [],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      },
+      "versions": []
+    },
+    {
+      "name": "YouTube Tweaked — All Tweaks (Nightly)",
+      "bundleIdentifier": "com.google.ios.youtube.nightly.all",
+      "developerName": "Tonwalter888",
+      "subtitle": "Advanced nightly — latest YouTube + every tweak",
+      "localizedDescription": "Nightly power-user build with every available tweak enabled. Automatically tracks the latest YouMod release and the newest decrypted YouTube IPA, adding MinimalNav (no bottom tab bar) and IOSGridView (2-column home feed grid on iPhone) on top of the standard tweak bundle.\n\nInstalls as \"YouTube\" on your home screen.",
+      "iconURL": "https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/assets/icon.png",
+      "tintColor": "FF0000",
+      "screenshots": [],
+      "appPermissions": {
+        "entitlements": [],
+        "privacy": {}
+      },
+      "versions": []
+    }
+  ],
+  "news": []
+}
