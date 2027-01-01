@@ -1,7 +1,7 @@
 {
   "name": "YouMod",
   "subtitle": "Automated YouMod builds for AltStore, SideStore & Feather",
-  "description": "Auto-built YouTube IPAs powered by YouMod. Pick YouTube Tweaked for the recommended setup, or All Tweaks for extra UI & layout tweaks.",
+  "description": "Auto-built YouTube IPAs powered by YouMod. Pick YouTube Tweaked for the recommended setup, or YouTube Tweaked Extra for additional UI & layout tweaks.",
   "identifier": "com.hunam6.youmod-auto-repo",
   "website": "https://github.com/Hunam6/youmod-auto-repo",
   "iconURL": "https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/assets/icon.png",
@@ -43,7 +43,7 @@
       ]
     },
     {
-      "name": "YouTube Tweaked \u2014 All Tweaks",
+      "name": "YouTube Tweaked Extra",
       "bundleIdentifier": "com.google.ios.youtube.all",
       "developerName": "Tonwalter888",
       "subtitle": "Advanced \u2014 adds MinimalNav & IOSGridView",
@@ -113,7 +113,7 @@
       ]
     },
     {
-      "name": "YouTube Tweaked \u2014 All Tweaks (Nightly)",
+      "name": "YouTube Tweaked Extra (Nightly)",
       "bundleIdentifier": "com.google.ios.youtube.nightly.all",
       "developerName": "Tonwalter888",
       "subtitle": "Advanced nightly \u2014 latest YouTube + every tweak",

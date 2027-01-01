@@ -15,9 +15,9 @@ https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/apps.json
 | App | Channel | Preset | Bundle ID |
 | --- | --- | --- | --- |
 | **YouTube Tweaked** *(Recommended)* | Release | Standard (YouMod defaults) | `com.google.ios.youtube` |
-| **YouTube Tweaked — All Tweaks** | Release | Standard + MinimalNav & IOSGridView | `com.google.ios.youtube.all` |
+| **YouTube Tweaked Extra** | Release | Standard + MinimalNav & IOSGridView | `com.google.ios.youtube.all` |
 | **YouTube Tweaked (Nightly)** | Nightly | Standard + latest YouTube IPA | `com.google.ios.youtube.nightly` |
-| **YouTube Tweaked — All Tweaks (Nightly)** | Nightly | All Tweaks + latest YouTube IPA | `com.google.ios.youtube.nightly.all` |
+| **YouTube Tweaked Extra (Nightly)** | Nightly | Extra + latest YouTube IPA | `com.google.ios.youtube.nightly.all` |
 
 ## Included Tweaks
 
@@ -29,7 +29,7 @@ https://raw.githubusercontent.com/Hunam6/youmod-auto-repo/main/apps.json
 - [YTweaks](https://github.com/fosterbarnes/YTweaks), [YouSlider](https://github.com/PoomSmart/YouSlider) (+ Alderis), [Gonerino](https://github.com/castdrian/Gonerino), [youtube-native-share](https://github.com/jkhsjdhjs/youtube-native-share), [VolumeBoostYT](https://github.com/irum0320/VolumeBoostYT)
 - [YouGroupSettings](https://github.com/PoomSmart/YouGroupSettings) & UncappedAVPlayer
 
-### All Tweaks (`YouTube Tweaked — All Tweaks`)
+### Extra (`YouTube Tweaked Extra`)
 Everything in Standard, plus:
 - [MinimalNav](https://github.com/TributeOne/MinimalNav) — hides the bottom tab bar and adds a profile button next to search
 - [IOSGridView](https://github.com/TributeOne/IOSGridView) — 2-column iPad-style home feed grid on iPhone
